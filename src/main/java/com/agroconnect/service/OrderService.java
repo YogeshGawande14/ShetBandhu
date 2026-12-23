@@ -93,6 +93,11 @@ public class OrderService {
         order.setVoiceAudioUrl(audioUrl);
         order.setVoiceTranscript(transcript);
 
+        Set<UUID> productIds = new HashSet<>();
+        for (OrderLine line : lines) {
+            if (!productIds.add(line.productId()))
+                throw new BadRequestException("A product may appear only once in each store cart");
+        }
         BigDecimal total = BigDecimal.ZERO;
         for (OrderLine line : lines) {
             AgriProduct product = products.findByIdForCheckout(line.productId())
