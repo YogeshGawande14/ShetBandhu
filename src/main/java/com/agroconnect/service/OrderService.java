@@ -184,7 +184,10 @@ public class OrderService {
             // Handed to the delivery route.
         } else if (requested == OrderStatus.DISPATCHED && activeRole == Role.SHOP_OWNER && owner && order.getStatus() == OrderStatus.CONFIRMED) {
             // Dispatched by the centre.
-        } else if (requested == OrderStatus.DELIVERED && activeRole == Role.SHOP_OWNER && owner && (order.getStatus() == OrderStatus.DISPATCHED || order.getStatus() == OrderStatus.OUT_FOR_DELIVERY)) {
+        } else if (requested == OrderStatus.DELIVERED && activeRole == Role.SHOP_OWNER && owner &&
+                (order.getStatus() == OrderStatus.DISPATCHED || order.getStatus() == OrderStatus.OUT_FOR_DELIVERY ||
+                 (order.getDeliveryType() == DeliveryType.SHOP_PICKUP &&
+                  (order.getStatus() == OrderStatus.CONFIRMED || order.getStatus() == OrderStatus.PACKED)))) {
             // Delivered by the centre.
         } else throw new BadRequestException("This order status transition is not allowed for the current user");
         order.setStatus(requested);
