@@ -450,14 +450,19 @@ async function establishSession(user) {
   localStorage.setItem('agroconnect.token',state.token);localStorage.setItem('agroconnect.user',JSON.stringify(state.user));
   closeAuth();updateAccountIdentity();activateRoleView();toast(`${state.locale==='mr'?'नमस्कार':'Welcome'}, ${user.fullName.split(/\s+/)[0]}`);
 }
+let productRequestVersion = 0;
 async function loadProducts({ append = false } = {}) {
+  const requestVersion = ++productRequestVersion;
   try {
+    $('#productGrid').setAttribute('aria-busy','true');
+    if (!append) $('#resultCount').textContent = state.locale === 'mr' ? 'उत्पादने शोधत आहे…' : 'Finding products…';
     const page = append ? state.nextPage : 0;
     const params = new URLSearchParams({ page: String(page), size: '20' });
     params.set('sort', ({ 'price-asc': 'price,asc', 'price-desc': 'price,desc', name: 'productName,asc', featured: 'productName,asc' })[state.sort]);
     if (state.search) params.set('q', state.search);
     if (state.category !== 'ALL') params.set('category', state.category);
     const data = await api(`/products?${params.toString()}`);
+    if (requestVersion !== productRequestVersion) return;
     state.products = append ? [...state.products, ...(data.content || [])] : data.content || [];
     state.allProducts = [...state.products];
     state.nextPage = page + 1;
@@ -465,7 +470,11 @@ async function loadProducts({ append = false } = {}) {
     state.totalElements = data.totalElements;
     renderProducts();
   } catch (error) {
+    if (requestVersion !== productRequestVersion) return;
     $('#productGrid').innerHTML = `<div class="empty-state">Products couldn't load. ${escapeHtml(error.message)}<br><button type="button" class="secondary-button" id="retryProducts" style="margin-top:8px">Try again</button></div>`;
+    $('#resultCount').textContent = state.locale === 'mr' ? 'उत्पादने उपलब्ध नाहीत' : 'Products unavailable';
+  } finally {
+    if (requestVersion === productRequestVersion) $('#productGrid').removeAttribute('aria-busy');
   }
 }
 
@@ -907,7 +916,7 @@ async function submitLocalServiceContact(form){if(!state.user){openAuth('login')
   $('.category-nav').addEventListener('click', event => { const link = event.target.closest('[data-filter]'); if (!link) return; setCategory(link.dataset.filter); });
   function setCategory(category) { state.category = category; $$('#categoryPills [data-filter]').forEach(button => button.classList.toggle('selected', button.dataset.filter === category)); $$('.category-nav [data-filter]').forEach(link => link.classList.toggle('active', link.dataset.filter === category)); loadProducts(); }
   $('#sortSelect').addEventListener('change', event => { state.sort = event.target.value; loadProducts(); });
-  $('#viewAll').addEventListener('click', () => { setCategory('ALL'); $('#searchInput').value = ''; state.search = ''; $('#products').scrollIntoView({ behavior: 'smooth' }); });
+  $('#viewAll').addEventListener('click', () => { $('#searchInput').value = ''; state.search = ''; setCategory('ALL'); $('#products').scrollIntoView({ behavior: 'smooth' }); });
   $('#loadMore').addEventListener('click', () => loadProducts({ append: true }));
   $('#productGrid').addEventListener('click', event => { if (event.target.closest('#retryProducts')) loadProducts(); });
   $('#productRequestOpen').addEventListener('click',()=>requestProduct($('#productRequestOpen').dataset.requestName||state.search));
