@@ -58,8 +58,15 @@ public class MandiRateService {
     }
     @Transactional public void delete(UUID id) { rates.delete(find(id)); }
     @Transactional(readOnly=true) public MandiProfitCalculationResponse profit(ProfitRequest request) {
-        var options=rates.findAll((root,q,cb)->cb.and(cb.equal(root.get("cropName"),request.cropName()),cb.lessThanOrEqualTo(root.get("recordDate"),LocalDate.now()),cb.notEqual(root.get("sourceLabel"),"DEMO")),
-                        Sort.by(Sort.Direction.DESC,"recordDate")).stream().map(r->{
+        var records=rates.findAll((root,q,cb)->cb.and(cb.equal(root.get("cropName"),request.cropName()),cb.lessThanOrEqualTo(root.get("recordDate"),LocalDate.now()),cb.notEqual(root.get("sourceLabel"),"DEMO")),
+                        Sort.by(Sort.Direction.DESC,"recordDate"));
+        var latest=new java.util.LinkedHashMap<String,MandiRate>();
+        for (MandiRate r: records) {
+            String key=r.getMandiName().trim().toLowerCase(java.util.Locale.ROOT)+"|"+
+                    (r.getDistrict()==null?"":r.getDistrict().trim().toLowerCase(java.util.Locale.ROOT));
+            latest.putIfAbsent(key,r);
+        }
+        var options=latest.values().stream().map(r->{
                     BigDecimal gross=r.getRatePerQuintal().multiply(request.quantityInQuintals()).setScale(2,RoundingMode.HALF_UP);
                     BigDecimal cost=r.getTransportCostPerQtl().multiply(request.quantityInQuintals()).setScale(2,RoundingMode.HALF_UP);
                     return new ProfitOption(r.getMandiName(),r.getRatePerQuintal(),r.getTransportCostPerQtl(),gross,cost,gross.subtract(cost),r.getDistrict(),r.getRecordDate());
