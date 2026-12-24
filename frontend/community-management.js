@@ -108,3 +108,14 @@ document.addEventListener('submit', async event => {
     toast(state.locale === 'mr' ? 'बदल जतन झाले.' : 'Changes saved.');
   } catch (e) { toast(e.message); }
 });
+
+// Pickup orders have no delivery route. Show the steps appropriate to the order.
+renderCustomerOrder = function (order) {
+  const mr = state.locale === 'mr';
+  const pickup = order.deliveryType === 'SHOP_PICKUP';
+  const steps = pickup ? ['PENDING','CONFIRMED','PACKED','DELIVERED'] : ['PENDING','CONFIRMED','PACKED','OUT_FOR_DELIVERY','DELIVERED'];
+  const labels = mr ? ['ऑर्डर मिळाली','मान्य झाली','पॅक झाली',...(pickup ? ['घेतली'] : ['डिलिव्हरीसाठी निघाली','पोहोचली'])] : ['Order placed','Accepted','Packed',...(pickup ? ['Collected'] : ['Out for delivery','Delivered'])];
+  const current = order.status === 'DISPATCHED' ? 3 : steps.indexOf(order.status);
+  const timeline = order.status === 'CANCELLED' ? `<p class="order-cancelled">${mr ? 'ऑर्डर रद्द झाली' : 'Order cancelled'}</p>` : `<ol class="order-timeline">${steps.map((step,i) => `<li class="${i < current ? 'done' : i === current ? 'current' : ''}"><i></i><span>${labels[i]}</span></li>`).join('')}</ol>`;
+  return `<article class="customer-order-card"><div class="order-summary"><b>${mr ? 'ऑर्डर' : 'Order'} #${escapeHtml(order.id.slice(0,8).toUpperCase())}</b><span class="status-pill">${escapeHtml(order.status.replaceAll('_',' '))}</span><small>${escapeHtml(order.shopName || '')} · ${new Date(order.orderDate).toLocaleDateString(mr ? 'mr-IN' : 'en-IN')}</small><strong>${formatMoney(order.totalAmount)}</strong></div>${timeline}<div class="order-items">${(order.items || []).map(item => `<span>${escapeHtml(item.productName)} × ${item.quantity}</span>`).join('')}</div></article>`;
+};

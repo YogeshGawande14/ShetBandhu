@@ -21,7 +21,7 @@ public class LocalServiceMarketplaceService {
    result.add(toListing(l,distance));}
   result.sort(Comparator.comparingDouble(x->x.distanceInKm()<0?999999:x.distanceInKm()));return result;
  }
- @Transactional(readOnly=true) public List<LocalServiceListingResponse> mine(User user){return listings.findByOwner_IdAndActiveTrueOrderByUpdatedAtDesc(user.getId()).stream().map(x->toListing(x,-1)).toList();}
+ @Transactional(readOnly=true) public List<MyLocalServiceListingResponse> mine(User user){return listings.findByOwner_IdAndActiveTrueOrderByUpdatedAtDesc(user.getId()).stream().map(l->new MyLocalServiceListingResponse(l.getId(),l.getOwner().getId(),l.getOwner().getFullName(),l.getListingType(),l.getCategory(),l.getTitle(),l.getDescription(),l.getImageUrl(),l.getPrice(),l.getRateUnit(),l.getRateNotes(),l.getContactNumber(),l.isAllowCalls(),l.isAllowWhatsApp(),l.getVillage(),l.getTaluka(),l.getDistrict(),-1,l.getAvailability(),l.getCreatedAt(),l.getLatitude(),l.getLongitude())).toList();}
  @Transactional public LocalServiceListingResponse create(User user,LocalServiceListingRequest r){requireFarmer(user);LocalServiceListing l=new LocalServiceListing();l.setOwner(user);apply(l,r);return toListing(listings.save(l),-1);}
  @Transactional public LocalServiceListingResponse update(User user,UUID id,LocalServiceListingRequest r){LocalServiceListing l=findListing(id);if(!l.getOwner().getId().equals(user.getId()))throw new AccessDeniedException("You can edit only your own listing");apply(l,r);return toListing(l,-1);}
  @Transactional public void deactivate(User user,UUID id){LocalServiceListing l=findListing(id);if(!l.getOwner().getId().equals(user.getId()))throw new AccessDeniedException("You can remove only your own listing");l.setActive(false);}
