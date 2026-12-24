@@ -30,4 +30,35 @@
   document.querySelector('#localeToggle')?.addEventListener('click', updateLabel);
   password.autocomplete = 'current-password';
   updateLabel();
+
+  const form = document.querySelector('#authForm');
+  const phone = document.querySelector('#authPhone');
+  const fields = [document.querySelector('#authFullName'), phone, password];
+  function clearFieldFeedback(field) {
+    const error = field?.closest('.field')?.querySelector('.field-error');
+    if (error) error.textContent = '';
+    field?.removeAttribute('aria-invalid');
+  }
+  fields.forEach(field => field?.addEventListener('input', () => clearFieldFeedback(field)));
+  form.addEventListener('submit', event => {
+    let first = null;
+    fields.forEach(field => {
+      if (!field || field.closest('[hidden]')) return;
+      clearFieldFeedback(field);
+      let message = '';
+      if (!field.value.trim()) message = state.locale === 'mr' ? 'हे क्षेत्र भरा.' : 'Please fill in this field.';
+      else if (field === phone && state.authMode !== 'admin' && !/^(?:\+91[ -]?)?[6-9][0-9]{9}$/.test(field.value.trim())) message = state.locale === 'mr' ? 'वैध १० अंकी मोबाइल नंबर टाका.' : 'Enter a valid 10-digit mobile number.';
+      else if (field === password && field.value.length < field.minLength) message = state.locale === 'mr' ? `किमान ${field.minLength} अक्षरे टाका.` : `Enter at least ${field.minLength} characters.`;
+      if (message) {
+        field.setAttribute('aria-invalid', 'true');
+        field.closest('.field').querySelector('.field-error').textContent = message;
+        first ||= field;
+      }
+    });
+    if (first) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      first.focus();
+    }
+  }, true);
 })();
