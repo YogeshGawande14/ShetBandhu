@@ -6,6 +6,9 @@ public class FarmerCommunityController {
  @GetMapping("/groups") public List<CommunityGroupResponse> groups(Authentication auth){return service.list(currentUser.get(auth));}
  @PostMapping("/groups") public CommunityGroupResponse create(Authentication auth,@Valid @RequestBody CommunityGroupCreateRequest req){return service.create(currentUser.get(auth),req);}
  @PostMapping("/groups/{id}/join") public CommunityGroupResponse join(Authentication auth,@PathVariable UUID id){return service.join(currentUser.get(auth),id);}
+ @PutMapping("/groups/{id}") public CommunityGroupResponse update(Authentication auth,@PathVariable UUID id,@Valid @RequestBody CommunityGroupCreateRequest req){return service.update(currentUser.get(auth),id,req);}
+ @DeleteMapping("/groups/{id}") public void close(Authentication auth,@PathVariable UUID id){service.close(currentUser.get(auth),id);}
+ @PostMapping("/groups/{id}/transfer") public void transfer(Authentication auth,@PathVariable UUID id,@Valid @RequestBody CommunityTransferRequest req){service.transfer(currentUser.get(auth),id,req.memberId());}
  @DeleteMapping("/groups/{id}/leave") public void leave(Authentication auth,@PathVariable UUID id){service.leave(currentUser.get(auth),id);}
  @GetMapping("/groups/{id}/members") public List<CommunityMemberResponse> members(Authentication auth,@PathVariable UUID id){return service.memberList(currentUser.get(auth),id);}
  @GetMapping("/groups/{id}/messages") public List<CommunityMessageResponse> messages(Authentication auth,@PathVariable UUID id){return service.messageList(currentUser.get(auth),id);}

@@ -63,7 +63,8 @@ public final class ApiDtos {
     public record LocalServiceMessageRequest(@NotBlank @Size(max=2000) String message) {}
     public record LocalServiceMessageResponse(UUID id,UUID senderId,String senderName,String message,boolean delivered,boolean read,Instant createdAt) {}
     public record CommunityGroupCreateRequest(@NotBlank @Size(max=120) String name,@NotBlank @Size(max=1000) String description,@Size(max=160) String locality) {}
-    public record CommunityGroupResponse(UUID id,String name,String description,String locality,String createdByName,long memberCount,boolean joined,Instant createdAt) {}
+    public record CommunityGroupResponse(UUID id,String name,String description,String locality,String createdByName,long memberCount,boolean joined,boolean canManage,Instant createdAt) {}
+    public record CommunityTransferRequest(@NotNull UUID memberId) {}
     public record CommunityMemberResponse(UUID userId,String name,String village,String district,Instant joinedAt) {}
     public record CommunityMessageRequest(@NotBlank @Size(max=2000) String message) {}
     public record CommunityMessageResponse(UUID id,UUID senderId,String senderName,String village,String message,Instant createdAt) {}    public record LocalServiceStatusRequest(@NotBlank @Pattern(regexp="ACCEPTED|REJECTED|COMPLETED|CANCELLED") String status) {}
