@@ -23,8 +23,9 @@ public class MandiRateService {
 
     @Transactional(readOnly=true)
     public Page<MandiRateResponse> list(String crop, String district, String tehsil, String city, String market, Pageable pageable) {
+        CropType selectedCrop=parseCrop(crop);
         return rates.findAll((root,q,cb)->cb.and(
-                crop==null||crop.isBlank()?cb.conjunction():cb.equal(root.get("cropName"), CropType.valueOf(crop.toUpperCase())),
+                selectedCrop==null?cb.conjunction():cb.equal(root.get("cropName"), selectedCrop),
                 district==null||district.isBlank()?cb.conjunction():cb.like(cb.lower(root.get("district")),"%"+district.trim().toLowerCase()+"%"),
                 tehsil==null||tehsil.isBlank()?cb.conjunction():cb.like(cb.lower(root.get("tehsil")),"%"+tehsil.trim().toLowerCase()+"%"),
                 city==null||city.isBlank()?cb.conjunction():cb.or(
@@ -36,11 +37,12 @@ public class MandiRateService {
     }
     @Transactional(readOnly=true)
     public java.util.List<MandiRateResponse> bestMarkets(String crop) {
+        CropType selectedCrop=parseCrop(crop);
         java.time.LocalDate today = LocalDate.now();
         java.util.List<MandiRate> all = rates.findAll((root,q,cb)->cb.and(
                 cb.lessThanOrEqualTo(root.get("recordDate"), today),
                 cb.notEqual(root.get("sourceLabel"), "DEMO"),
-                crop==null||crop.isBlank()?cb.conjunction():cb.equal(root.get("cropName"),CropType.valueOf(crop.toUpperCase()))), Sort.by(Sort.Direction.DESC,"recordDate"));
+                selectedCrop==null?cb.conjunction():cb.equal(root.get("cropName"),selectedCrop)), Sort.by(Sort.Direction.DESC,"recordDate"));
         java.util.Map<String,MandiRate> latestByMarket = new java.util.LinkedHashMap<>();
         for (MandiRate rate : all) {
             String key = rate.getCropName()+"|"+rate.getMandiName().trim().toLowerCase(java.util.Locale.ROOT)+"|"+(rate.getDistrict()==null?"":rate.getDistrict().trim().toLowerCase(java.util.Locale.ROOT));
@@ -74,5 +76,10 @@ public class MandiRateService {
         return new MandiProfitCalculationResponse(request.cropName(),request.quantityInQuintals(),options);
     }
     private MandiRate find(UUID id) { return rates.findById(id).orElseThrow(()->new NotFoundException("Mandi rate not found")); }
+    private CropType parseCrop(String crop) {
+        if (crop == null || crop.isBlank()) return null;
+        try { return CropType.valueOf(crop.trim().toUpperCase(java.util.Locale.ROOT)); }
+        catch (IllegalArgumentException ex) { throw new BadRequestException("Choose a supported crop"); }
+    }
     private void validate(MandiRateRequest r) { if(r.minRate().compareTo(r.ratePerQuintal())>0||r.ratePerQuintal().compareTo(r.maxRate())>0) throw new BadRequestException("Rates must satisfy minRate <= ratePerQuintal <= maxRate"); }
 }
