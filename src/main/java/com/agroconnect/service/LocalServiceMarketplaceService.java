@@ -16,7 +16,7 @@ public class LocalServiceMarketplaceService {
   boolean coordinates=q.latitude()!=null&&q.longitude()!=null;if((q.latitude()==null)!=(q.longitude()==null))throw new BadRequestException("Send both latitude and longitude or neither");
   if(!coordinates&&(blank(q.village())&&blank(q.taluka())&&blank(q.district())))throw new BadRequestException("Choose a village, district, or allow location access");
   List<LocalServiceListing> found=listings.findByActiveTrueOrderByCreatedAtDesc();List<LocalServiceListingResponse> result=new ArrayList<>();
-  for(LocalServiceListing l:found){double distance=coordinates?distance(q.latitude().doubleValue(),q.longitude().doubleValue(),l.getLatitude().doubleValue(),l.getLongitude().doubleValue()):-1;
+  for(LocalServiceListing l:found){if(coordinates&&(l.getLatitude()==null||l.getLongitude()==null))continue;double distance=coordinates?distance(q.latitude().doubleValue(),q.longitude().doubleValue(),l.getLatitude().doubleValue(),l.getLongitude().doubleValue()):-1;
    if(coordinates&&distance>25)continue;if(!coordinates&&!matches(q,l))continue;if(!blank(q.type())&&!"ALL".equalsIgnoreCase(q.type())&&!q.type().equalsIgnoreCase(l.getListingType()))continue;
    result.add(toListing(l,distance));}
   result.sort(Comparator.comparingDouble(x->x.distanceInKm()<0?999999:x.distanceInKm()));return result;
@@ -40,5 +40,5 @@ public class LocalServiceMarketplaceService {
  private void requireParticipant(User u,LocalServiceContactThread t){if(!t.getRequester().getId().equals(u.getId())&&!t.getProvider().getId().equals(u.getId()))throw new AccessDeniedException("This contact thread is private");}
  private void requireFarmer(User u){if(u.getRoles()==null||!u.getRoles().contains(Role.FARMER))throw new AccessDeniedException("A farmer account is required");}
  private String trimOrNull(String s){return s==null||s.isBlank()?null:s.trim();}private String publicContactNumber(String s){if(s==null)return null;String digits=s.replaceAll("\\D","");return digits.length()==10?"+91"+digits:s.trim();}private boolean blank(String s){return s==null||s.isBlank();}
- private double distance(double a,double b,double c,double d){double r=6371,lat=Math.toRadians(c-a),lon=Math.toRadians(d-b);double x=Math.sin(lat/2)*Math.sin(lat/2)+Math.cos(Math.toRadians(a))*Math.cos(Math.toRadians(c))*Math.sin(lon/2)*Math.sin(lon/2);return r*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));}
+ private double distance(double a,double b,double c,double d){double r=6371,lat=Math.toRadians(c-a),lon=Math.toRadians(d-b);double x=Math.sin(lat/2)*Math.sin(lat/2)+Math.cos(Math.toRadians(a))*Math.cos(Math.toRadians(c))*Math.sin(lon/2)*Math.sin(lon/2);x=Math.max(0,Math.min(1,x));return r*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));}
 }

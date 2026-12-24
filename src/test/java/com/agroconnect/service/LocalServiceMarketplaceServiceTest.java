@@ -1,6 +1,7 @@
 package com.agroconnect.service;
 
 import com.agroconnect.api.dto.ApiDtos.LocalServiceSearchRequest;
+import com.agroconnect.domain.LocalServiceListing;
 import com.agroconnect.repository.LocalServiceContactThreadRepository;
 import com.agroconnect.repository.LocalServiceListingRepository;
 import com.agroconnect.repository.LocalServiceMessageRepository;
@@ -13,6 +14,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -31,5 +33,17 @@ class LocalServiceMarketplaceServiceTest {
 
         assertTrue(result.isEmpty());
         verify(listings).findByActiveTrueOrderByCreatedAtDesc();
+    }
+
+    @Test
+    void locationSearchSkipsLegacyListingsWithoutCoordinates() {
+        LocalServiceListing legacy = new LocalServiceListing();
+        legacy.setActive(true);
+        when(listings.findByActiveTrueOrderByCreatedAtDesc()).thenReturn(List.of(legacy));
+
+        var result = service.search(new LocalServiceSearchRequest(
+                java.math.BigDecimal.valueOf(20), java.math.BigDecimal.valueOf(77), null, null, null, "ALL"));
+
+        assertEquals(0, result.size());
     }
 }
