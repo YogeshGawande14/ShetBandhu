@@ -61,4 +61,24 @@
       first.focus();
     }
   }, true);
+
+  // Keep the visible screen copy consistent when the language changes.
+  const originalModeForCopy = setAuthMode;
+  function updateScreenCopy() {
+    const mr = state.locale === 'mr';
+    const mode = state.authMode;
+    const titles = mr ? {login:'शेतबंधूमध्ये प्रवेश करा', register:'तुमचे खाते तयार करा', admin:'प्रशासक प्रवेश'} : {login:'Sign in to शेतबंधू', register:'Create your account', admin:'Super Admin sign in'};
+    document.querySelector('#authTitle').textContent = titles[mode];
+    document.querySelector('.auth-subtitle').textContent = mr ? (mode === 'register' ? 'खरेदी आणि सेवा व्यवस्थापनासाठी खाते तयार करा.' : mode === 'admin' ? 'प्रशासक खात्यासाठी प्रवेश करा.' : 'ऑर्डर आणि तुमच्या विनंत्या पाहण्यासाठी प्रवेश करा.') : (mode === 'register' ? 'Create an account to shop and manage services.' : mode === 'admin' ? 'Sign in to the administrator area.' : 'View your orders and requests.');
+    document.querySelectorAll('[data-auth-mode]').forEach(button => {
+      button.textContent = button.dataset.authMode === 'register' ? (mr ? 'खाते तयार करा' : 'Create account') : (mr ? 'प्रवेश' : 'Sign in');
+    });
+    document.querySelector('#continueGuest').textContent = mr ? 'अतिथी म्हणून पुढे जा' : 'Continue as guest';
+  }
+  setAuthMode = function (mode) {
+    const result = originalModeForCopy(mode);
+    updateScreenCopy();
+    return result;
+  };
+  document.querySelector('#localeToggle')?.addEventListener('click', updateScreenCopy);
 })();
