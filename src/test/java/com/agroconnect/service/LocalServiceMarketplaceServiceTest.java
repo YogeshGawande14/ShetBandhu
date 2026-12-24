@@ -2,6 +2,7 @@ package com.agroconnect.service;
 
 import com.agroconnect.api.dto.ApiDtos.LocalServiceSearchRequest;
 import com.agroconnect.domain.LocalServiceListing;
+import com.agroconnect.domain.User;
 import com.agroconnect.repository.LocalServiceContactThreadRepository;
 import com.agroconnect.repository.LocalServiceListingRepository;
 import com.agroconnect.repository.LocalServiceMessageRepository;
@@ -43,6 +44,21 @@ class LocalServiceMarketplaceServiceTest {
 
         var result = service.search(new LocalServiceSearchRequest(
                 java.math.BigDecimal.valueOf(20), java.math.BigDecimal.valueOf(77), null, null, null, "ALL"));
+
+        assertEquals(0, result.size());
+    }
+
+    @Test
+    void villageAndDistrictFiltersMustReferToTheSameArea() {
+        LocalServiceListing listing = new LocalServiceListing();
+        listing.setActive(true);
+        listing.setVillage("Dhanora");
+        listing.setTaluka("Murtizapur");
+        listing.setDistrict("Akola");
+        listing.setOwner(new User());
+        when(listings.findByActiveTrueOrderByCreatedAtDesc()).thenReturn(List.of(listing));
+
+        var result = service.search(new LocalServiceSearchRequest(null, null, "Dhanora", null, "Pune", "ALL"));
 
         assertEquals(0, result.size());
     }
