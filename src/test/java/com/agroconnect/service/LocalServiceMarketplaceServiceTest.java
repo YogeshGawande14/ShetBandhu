@@ -16,7 +16,9 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -61,5 +63,22 @@ class LocalServiceMarketplaceServiceTest {
         var result = service.search(new LocalServiceSearchRequest(null, null, "Dhanora", null, "Pune", "ALL"));
 
         assertEquals(0, result.size());
+    }
+
+    @Test
+    void terminalServiceRequestCannotBeAcceptedAgain() {
+        var provider = new User();
+        provider.setId(java.util.UUID.randomUUID());
+        var thread = new com.agroconnect.domain.LocalServiceContactThread();
+        thread.setProvider(provider);
+        thread.setStatus("REJECTED");
+        var threadId = java.util.UUID.randomUUID();
+        when(threads.findById(threadId)).thenReturn(java.util.Optional.of(thread));
+
+        assertThrows(BadRequestException.class, () -> service.status(provider, threadId,
+                new com.agroconnect.api.dto.ApiDtos.LocalServiceStatusRequest("ACCEPTED")));
+
+        verify(threads).findById(threadId);
+        verifyNoMoreInteractions(threads);
     }
 }
