@@ -45,6 +45,9 @@ public class FarmerRequestService {
 
     @Transactional
     public FarmerRequestReplyResponse reply(UUID requestId, FarmerRequestReply input, UUID ownerId) {
+        if (input.available() == null) throw new BadRequestException("Choose whether the product is available");
+        if (input.available() && (input.price() == null || input.price().signum() <= 0))
+            throw new BadRequestException("Enter a valid price when the product is available");
         FarmerProductRequest request=requests.findById(requestId).orElseThrow(()->new NotFoundException("Request not found"));
         KrishiSevaKendra shop=kendras.findById(input.kendraId()).orElseThrow(()->new NotFoundException("Kendra not found"));
         if(!shop.getOwner().getId().equals(ownerId) || !shop.isVerified()) throw new AccessDeniedException("Only a verified owner of this centre can reply");
