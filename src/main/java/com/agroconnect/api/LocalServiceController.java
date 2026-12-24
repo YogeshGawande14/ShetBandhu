@@ -3,7 +3,7 @@ import com.agroconnect.api.dto.ApiDtos.*;import com.agroconnect.service.LocalSer
 @RestController @RequestMapping("/api/local-services") @RequiredArgsConstructor
 public class LocalServiceController {
  private final LocalServiceMarketplaceService service;private final CurrentUser currentUser;
- @GetMapping @PreAuthorize("permitAll()") public List<LocalServiceListingResponse> search(@RequestParam(required=false) java.math.BigDecimal latitude,@RequestParam(required=false) java.math.BigDecimal longitude,@RequestParam(required=false) String village,@RequestParam(required=false) String taluka,@RequestParam(required=false) String district,@RequestParam(defaultValue="ALL") String type){return service.search(new LocalServiceSearchRequest(latitude,longitude,village,taluka,district,type));}
+ @GetMapping @PreAuthorize("permitAll()") public List<LocalServiceListingResponse> search(@Valid @ModelAttribute LocalServiceSearchRequest query){return service.search(query);}
  @GetMapping("/mine") @PreAuthorize("isAuthenticated()") public List<LocalServiceListingResponse> mine(Authentication auth){return service.mine(currentUser.get(auth));}
  @PostMapping @PreAuthorize("isAuthenticated()") public LocalServiceListingResponse create(Authentication auth,@Valid @RequestBody LocalServiceListingRequest req){return service.create(currentUser.get(auth),req);}
  @PutMapping("/{id}") @PreAuthorize("isAuthenticated()") public LocalServiceListingResponse update(Authentication auth,@PathVariable UUID id,@Valid @RequestBody LocalServiceListingRequest req){return service.update(currentUser.get(auth),id,req);}
