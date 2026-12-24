@@ -47,4 +47,15 @@ class AgmarknetClientTest {
 
         assertThat(unconfigured.searchMaharashtra("Akola")).isEmpty();
     }
+
+    @Test
+    void doesNotClassifyTurmericAsToor() throws Exception {
+        var payload = mapper.readTree("""
+                {"records":[
+                  {"state":"Maharashtra","district":"Sangli","market":"Sangli","commodity":"Turmeric","arrival_date":"07/11/2026","min_price":"10000","max_price":"12000","modal_price":"11000"}
+                ]}
+                """);
+
+        assertThat(client.mapRecords(payload, "")).isEmpty();
+    }
 }
