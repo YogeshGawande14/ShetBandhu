@@ -124,7 +124,7 @@ public class OrderService {
 
     private User requireFarmer(UUID farmerId) {
         User farmer = users.findById(farmerId).orElseThrow(() -> new NotFoundException("Farmer not found"));
-        if (farmer.getRole() != Role.FARMER) throw new AccessDeniedException("Only farmers can place orders");
+        if (farmer.getRoles() == null || !farmer.getRoles().contains(Role.FARMER)) throw new AccessDeniedException("Only farmers can place orders");
         return farmer;
     }
 
@@ -180,9 +180,9 @@ public class OrderService {
             // Accepted by the centre.
         } else if (requested == OrderStatus.PACKED && activeRole == Role.SHOP_OWNER && owner && order.getStatus() == OrderStatus.CONFIRMED) {
             // Packed by the centre.
-        } else if (requested == OrderStatus.OUT_FOR_DELIVERY && activeRole == Role.SHOP_OWNER && owner && (order.getStatus() == OrderStatus.PACKED || order.getStatus() == OrderStatus.CONFIRMED)) {
+        } else if (requested == OrderStatus.OUT_FOR_DELIVERY && order.getDeliveryType() == DeliveryType.DOORSTEP_DELIVERY && activeRole == Role.SHOP_OWNER && owner && (order.getStatus() == OrderStatus.PACKED || order.getStatus() == OrderStatus.CONFIRMED)) {
             // Handed to the delivery route.
-        } else if (requested == OrderStatus.DISPATCHED && activeRole == Role.SHOP_OWNER && owner && order.getStatus() == OrderStatus.CONFIRMED) {
+        } else if (requested == OrderStatus.DISPATCHED && order.getDeliveryType() == DeliveryType.DOORSTEP_DELIVERY && activeRole == Role.SHOP_OWNER && owner && order.getStatus() == OrderStatus.CONFIRMED) {
             // Dispatched by the centre.
         } else if (requested == OrderStatus.DELIVERED && activeRole == Role.SHOP_OWNER && owner &&
                 (order.getStatus() == OrderStatus.DISPATCHED || order.getStatus() == OrderStatus.OUT_FOR_DELIVERY ||
