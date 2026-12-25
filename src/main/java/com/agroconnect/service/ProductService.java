@@ -17,8 +17,16 @@ public class ProductService {
     @Transactional(readOnly=true)
     public Page<ProductResponse> list(String q, String category, Pageable pageable) {
         Specification<AgriProduct> spec=(root,query,cb)->cb.isTrue(root.get("active"));
-        if(q!=null && !q.isBlank()) spec=spec.and((root,query,cb)->cb.like(cb.lower(root.get("productName")), "%"+q.toLowerCase()+"%"));
-        if(category!=null && !category.isBlank()) spec=spec.and((root,query,cb)->cb.equal(cb.lower(root.get("category")), category.toLowerCase()));
+        if(q!=null && !q.isBlank()) {
+            String term=q.trim().toLowerCase(java.util.Locale.ROOT);
+            spec=spec.and((root,query,cb)->cb.like(cb.lower(root.get("productName")), "%"+term+"%"));
+        }
+        if(category!=null && !category.isBlank()) {
+            ProductCategory selectedCategory;
+            try { selectedCategory=ProductCategory.valueOf(category.trim().toUpperCase(java.util.Locale.ROOT)); }
+            catch (IllegalArgumentException ex) { throw new BadRequestException("Choose a supported product category"); }
+            spec=spec.and((root,query,cb)->cb.equal(root.get("category"), selectedCategory));
+        }
         spec=spec.and((root,query,cb)->cb.isTrue(root.get("shop").get("verified")));
         return products.findAll(spec,pageable).map(mapper::product);
     }

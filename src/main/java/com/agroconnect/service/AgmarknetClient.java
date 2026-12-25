@@ -126,12 +126,13 @@ public class AgmarknetClient {
 
     private static CropType mapCrop(String commodity) {
         String value = normalize(commodity);
-        if (value.contains("soy") || value.contains("soya")) return CropType.SOYBEAN;
-        if (value.contains("tur") || value.contains("arhar") || value.contains("toor")) return CropType.TOOR;
+        if (value.contains("soybean") || value.contains("soyabean") || value.equals("soya")) return CropType.SOYBEAN;
+        if (value.equals("tur") || value.startsWith("turarhar") || value.startsWith("arhar") ||
+                value.startsWith("toor") || value.contains("redgram")) return CropType.TOOR;
         if (value.contains("wheat")) return CropType.WHEAT;
         if (value.contains("cotton")) return CropType.COTTON;
-        if (value.contains("gram") || value.contains("chana") || value.contains("chickpea")) return CropType.GRAM;
-        if (value.contains("maize") || value.contains("corn")) return CropType.MAIZE;
+        if (value.equals("gram") || value.contains("bengalgram") || value.contains("chana") || value.contains("chickpea")) return CropType.GRAM;
+        if (value.contains("maize") || value.equals("corn")) return CropType.MAIZE;
         if (value.contains("onion")) return CropType.ONION;
         if (value.contains("jowar") || value.contains("sorghum")) return CropType.JOWAR;
         return null;

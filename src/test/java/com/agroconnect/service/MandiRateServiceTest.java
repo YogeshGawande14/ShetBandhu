@@ -15,6 +15,14 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 class MandiRateServiceTest {
+    @Test void rejectsUnsupportedCropAsClientInput() {
+        MandiRateRepository repository=mock(MandiRateRepository.class);
+        var service=new MandiRateService(repository,mock(AgroMapper.class));
+
+        assertThrows(BadRequestException.class,()->service.bestMarkets("not-a-crop"));
+        verifyNoInteractions(repository);
+    }
+
     @Test void ranksMandisByNetProfitAfterTransport() {
         MandiRateRepository repository=mock(MandiRateRepository.class);
         MandiRate latur=rate("Latur", "5000", "100");
